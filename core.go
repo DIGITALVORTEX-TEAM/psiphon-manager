@@ -37,7 +37,11 @@ func config(c Config, code string, port int) (string, error) {
 	if c == nil {
 		return "", errors.New("empty configuration")
 	}
-	dir, e := filepath.Abs("state/" + code)
+	encoded, err := json.Marshal(c)
+	if err != nil {
+		return "", err
+	}
+	dir, e := filepath.Abs("state/" + code + "/" + digest(string(encoded))[:20])
 	if e != nil {
 		return "", e
 	}
@@ -47,7 +51,7 @@ func config(c Config, code string, port int) (string, error) {
 	out := Config{}
 	for k, v := range c {
 		switch strings.ToLower(k) {
-		case "listeninterface", "localsocksproxyport", "localhttpproxyport", "disablelocalsocksproxy", "disablelocalhttpproxy", "egressregion", "datarootdirectory", "datastoredirectory", "emitbytestransferred", "emitdiagnosticnotices", "noticefiles", "tunfiledescriptor", "packet tunneltunfiledescriptor", "packettunneltunfiledescriptor", "migratedatastoredirectory", "migrateremoteserverlistdownloadfilename", "remoteserverlistdownloadfilename":
+		case "listeninterface", "localsocksproxyport", "localhttpproxyport", "disablelocalsocksproxy", "disablelocalhttpproxy", "egressregion", "datarootdirectory", "datastoredirectory", "emitbytestransferred", "emitdiagnosticnotices", "noticefiles", "tunfiledescriptor", "packettunneltunfiledescriptor", "migratedatastoredirectory", "migrateremoteserverlistdownloadfilename", "remoteserverlistdownloadfilename":
 			continue
 		case "remoteserverlisturl":
 			k = "RemoteServerListUrl"
@@ -114,6 +118,7 @@ func discovered(n Notice) []string {
 	sort.Strings(out)
 	return out
 }
+func mustCodes(codes []string) string { b, _ := json.Marshal(codes); return string(b) }
 func discover(c Config) error {
 	if c == nil {
 		b, e := os.ReadFile("base.json")
@@ -158,6 +163,9 @@ func discover(c Config) error {
 		return e
 	}
 	defer tx.Rollback()
+	if _, e = tx.Exec("DELETE FROM regions WHERE enabled=0 AND code NOT IN (SELECT value FROM json_each(?))", mustCodes(codes)); e != nil {
+		return e
+	}
 	port := 20888
 	for _, code := range codes {
 		var count int
@@ -307,10 +315,10 @@ func change(code, action string, port int) error {
 			return e
 		case "start", "restart", "stop":
 			on := action != "stop"
-			if action == "start" && r.Enabled && !free(r.Port) {
+			if action == "start" && r.Enabled && exec.Command("systemctl", "is-active", "--quiet", "psiphon-region@"+code+".service").Run() == nil {
 				return nil
 			}
-			if on && !r.Enabled && !free(r.Port) {
+			if on && (!r.Enabled || action == "start") && !free(r.Port) {
 				return errors.New("port busy")
 			}
 			if _, e := db.Exec("UPDATE regions SET enabled=?,checked=0,ip='',country='',started=0 WHERE code=?", on, code); e != nil {
@@ -325,7 +333,8 @@ func change(code, action string, port int) error {
 			event(code, action)
 			if on {
 				for i := 0; i < 30; i++ {
-					if !free(r.Port) {
+					if conn, err := net.DialTimeout("tcp4", local(r.Port), 200*time.Millisecond); err == nil {
+						conn.Close()
 						break
 					}
 					time.Sleep(500 * time.Millisecond)

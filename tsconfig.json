@@ -7,5 +7,6 @@
     "moduleResolution": "Bundler",
     "skipLibCheck": true
   },
-  "include": ["web"]
+  "include": ["web/app.tsx"]
 }
+

@@ -46,6 +46,9 @@ func limit(key string, d, max int) int {
 	return d
 }
 func main() {
+	if len(os.Args) < 2 || os.Args[1] == "worker" && len(os.Args) != 3 {
+		log.Fatal("command or region missing")
+	}
 	openDB()
 	switch os.Args[1] {
 	case "reset":

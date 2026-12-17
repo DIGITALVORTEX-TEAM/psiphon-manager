@@ -1,0 +1,606 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Psiphon Manager",
+    "version": "1.0.0",
+    "description": "Use POST /login with JSON, retain the pm cookie and send the returned csrf value in X-CSRF on every subsequent POST. Read tokens permit GET except audit. Operate adds control. Other changes require administrator session. All actions accept application/json."
+  },
+  "servers": [
+    {
+      "url": "/api"
+    }
+  ],
+  "security": [
+    {
+      "cookie": []
+    },
+    {
+      "bearer": []
+    }
+  ],
+  "components": {
+    "securitySchemes": {
+      "cookie": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "pm"
+      },
+      "bearer": {
+        "type": "http",
+        "scheme": "bearer"
+      }
+    }
+  },
+  "paths": {
+    "/login": {
+      "post": {
+        "summary": "Administrator login",
+        "responses": {
+          "200": {
+            "description": "Success (JSON)"
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "401": {
+            "description": "Invalid login, exceeded limits, session or CSRF"
+          },
+          "403": {
+            "description": "Origin or scope rejected"
+          },
+          "409": {
+            "description": "Operation conflict or partial failure"
+          },
+          "422": {
+            "description": "Discovery failed"
+          }
+        },
+        "security": [],
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "password": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "name",
+                  "password"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/stats": {
+      "get": {
+        "summary": "Resources, CSRF, counters and regions",
+        "responses": {
+          "200": {
+            "description": "Success (JSON)"
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "401": {
+            "description": "Invalid login, exceeded limits, session or CSRF"
+          },
+          "403": {
+            "description": "Origin or scope rejected"
+          },
+          "409": {
+            "description": "Operation conflict or partial failure"
+          },
+          "422": {
+            "description": "Discovery failed"
+          }
+        },
+        "parameters": []
+      }
+    },
+    "/regions": {
+      "get": {
+        "summary": "All discovered locations",
+        "responses": {
+          "200": {
+            "description": "Success (JSON)"
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "401": {
+            "description": "Invalid login, exceeded limits, session or CSRF"
+          },
+          "403": {
+            "description": "Origin or scope rejected"
+          },
+          "409": {
+            "description": "Operation conflict or partial failure"
+          },
+          "422": {
+            "description": "Discovery failed"
+          }
+        },
+        "parameters": []
+      }
+    },
+    "/active": {
+      "get": {
+        "summary": "Verified active locations",
+        "responses": {
+          "200": {
+            "description": "Success (JSON)"
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "401": {
+            "description": "Invalid login, exceeded limits, session or CSRF"
+          },
+          "403": {
+            "description": "Origin or scope rejected"
+          },
+          "409": {
+            "description": "Operation conflict or partial failure"
+          },
+          "422": {
+            "description": "Discovery failed"
+          }
+        },
+        "parameters": []
+      }
+    },
+    "/logs": {
+      "get": {
+        "summary": "Recent sanitized service notices",
+        "responses": {
+          "200": {
+            "description": "Success (JSON)"
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "401": {
+            "description": "Invalid login, exceeded limits, session or CSRF"
+          },
+          "403": {
+            "description": "Origin or scope rejected"
+          },
+          "409": {
+            "description": "Operation conflict or partial failure"
+          },
+          "422": {
+            "description": "Discovery failed"
+          }
+        },
+        "parameters": [
+          {
+            "in": "query",
+            "name": "code",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/audit": {
+      "get": {
+        "summary": "Recent administrator events",
+        "responses": {
+          "200": {
+            "description": "Success (JSON)"
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "401": {
+            "description": "Invalid login, exceeded limits, session or CSRF"
+          },
+          "403": {
+            "description": "Origin or scope rejected"
+          },
+          "409": {
+            "description": "Operation conflict or partial failure"
+          },
+          "422": {
+            "description": "Discovery failed"
+          }
+        },
+        "parameters": []
+      }
+    },
+    "/export": {
+      "get": {
+        "summary": "Verified Xray outbounds, rules and SOCKS URLs",
+        "responses": {
+          "200": {
+            "description": "Success (JSON)"
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "401": {
+            "description": "Invalid login, exceeded limits, session or CSRF"
+          },
+          "403": {
+            "description": "Origin or scope rejected"
+          },
+          "409": {
+            "description": "Operation conflict or partial failure"
+          },
+          "422": {
+            "description": "Discovery failed"
+          }
+        },
+        "parameters": [
+          {
+            "in": "query",
+            "name": "host",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "prefix",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "code",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/control": {
+      "post": {
+        "summary": "Apply an action to selected regions",
+        "responses": {
+          "200": {
+            "description": "Success (JSON)"
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "401": {
+            "description": "Invalid login, exceeded limits, session or CSRF"
+          },
+          "403": {
+            "description": "Origin or scope rejected"
+          },
+          "409": {
+            "description": "Operation conflict or partial failure"
+          },
+          "422": {
+            "description": "Discovery failed"
+          }
+        },
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-CSRF",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Required for cookie authentication"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "action": {
+                    "type": "string",
+                    "enum": [
+                      "start",
+                      "restart",
+                      "stop",
+                      "test",
+                      "port"
+                    ]
+                  },
+                  "codes": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "pattern": "^[A-Z]{2}$"
+                    }
+                  },
+                  "port": {
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "action",
+                  "codes"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/discover": {
+      "post": {
+        "summary": "Import or refresh and await a nonempty notice",
+        "responses": {
+          "200": {
+            "description": "Success (JSON)"
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "401": {
+            "description": "Invalid login, exceeded limits, session or CSRF"
+          },
+          "403": {
+            "description": "Origin or scope rejected"
+          },
+          "409": {
+            "description": "Operation conflict or partial failure"
+          },
+          "422": {
+            "description": "Discovery failed"
+          }
+        },
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-CSRF",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Required for cookie authentication"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "config": {
+                    "type": "object"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/credentials": {
+      "post": {
+        "summary": "Change administrator and revoke access",
+        "responses": {
+          "200": {
+            "description": "Success (JSON)"
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "401": {
+            "description": "Invalid login, exceeded limits, session or CSRF"
+          },
+          "403": {
+            "description": "Origin or scope rejected"
+          },
+          "409": {
+            "description": "Operation conflict or partial failure"
+          },
+          "422": {
+            "description": "Discovery failed"
+          }
+        },
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-CSRF",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Required for cookie authentication"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "password": {
+                    "type": "string"
+                  },
+                  "current": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "name",
+                  "password",
+                  "current"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/token": {
+      "post": {
+        "summary": "Create a 30-day bearer token",
+        "responses": {
+          "200": {
+            "description": "Success (JSON)"
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "401": {
+            "description": "Invalid login, exceeded limits, session or CSRF"
+          },
+          "403": {
+            "description": "Origin or scope rejected"
+          },
+          "409": {
+            "description": "Operation conflict or partial failure"
+          },
+          "422": {
+            "description": "Discovery failed"
+          }
+        },
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-CSRF",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Required for cookie authentication"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "scope": {
+                    "type": "string",
+                    "enum": [
+                      "read",
+                      "operate"
+                    ]
+                  }
+                },
+                "required": [
+                  "scope"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/revoke": {
+      "post": {
+        "summary": "Revoke all bearer tokens",
+        "responses": {
+          "200": {
+            "description": "Success (JSON)"
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "401": {
+            "description": "Invalid login, exceeded limits, session or CSRF"
+          },
+          "403": {
+            "description": "Origin or scope rejected"
+          },
+          "409": {
+            "description": "Operation conflict or partial failure"
+          },
+          "422": {
+            "description": "Discovery failed"
+          }
+        },
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-CSRF",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Required for cookie authentication"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/logout": {
+      "post": {
+        "summary": "Invalidate browser session",
+        "responses": {
+          "200": {
+            "description": "Success (JSON)"
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "401": {
+            "description": "Invalid login, exceeded limits, session or CSRF"
+          },
+          "403": {
+            "description": "Origin or scope rejected"
+          },
+          "409": {
+            "description": "Operation conflict or partial failure"
+          },
+          "422": {
+            "description": "Discovery failed"
+          }
+        },
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-CSRF",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Required for cookie authentication"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {}
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -44,3 +44,4 @@ Backup stops the panel and managed exits temporarily. It archives /var/lib/psiph
 Use Node 24 and Go 1.25 or newer. Run `npm ci && npm run build && go test ./... && go build -o manager .`. For an optional live check set PM_TEST_CONFIG to an absolute path outside the repository and PM_TEST_CORE to the official binary, then run `go test -count=1 -run TestLocalCore`. Never use private configurations in CI. Push a tested v-prefixed tag to build release archives.
 
 Original code is MIT. Core is downloaded separately and remains subject to [upstream licensing](https://github.com/Psiphon-Labs/psiphon-tunnel-core-binaries/blob/master/LICENSE). Obtain a valid configuration from Psiphon and follow applicable service terms, local laws and network policies.
+See [OpenAPI](openapi.json) for the REST interface and [security](SECURITY.md) for permissions, privacy and limitations.

@@ -472,7 +472,11 @@ function App() {
                   {["start", "stop", "restart", "test"].map((a) => (
                     <button
                       key={a}
-                      disabled={!targets.length}
+                      disabled={
+                        !targets.length ||
+                        (a === "test" &&
+                          !enabled.some((r) => targets.includes(r.Code)))
+                      }
                       onClick={() =>
                         control(
                           a,
