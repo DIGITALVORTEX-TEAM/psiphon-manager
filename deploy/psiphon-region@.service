@@ -1,0 +1,25 @@
+[Unit]
+Description=Psiphon exit %i
+After=network-online.target
+StartLimitIntervalSec=0
+[Service]
+User=psimgr
+Group=psimgr
+WorkingDirectory=/var/lib/psiphon-manager
+ExecStart=/opt/psiphon-manager/manager worker %i
+Restart=always
+RestartSec=10
+TimeoutStopSec=15
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/psiphon-manager
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+CapabilityBoundingSet=
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6 AF_NETLINK

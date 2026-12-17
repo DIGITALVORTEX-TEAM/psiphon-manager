@@ -1,0 +1,43 @@
+#!/bin/bash
+set -euo pipefail
+[[ $EUID == 0 ]] || { echo "Use sudo"; exit 1; }
+umask 077
+app=/opt/psiphon-manager
+state=/var/lib/psiphon-manager
+svc=psiphon-manager
+stop_all(){
+ systemctl stop "$svc"
+ systemctl stop 'psiphon-region@*.service'
+}
+case ${1:-} in
+start|restart|status) systemctl "$1" "$svc";;
+stop) stop_all;;
+logs) journalctl -fu "$svc";;
+list-regions) cd "$state"; runuser -u psimgr -- "$app/manager" list;;
+reset-password) systemctl stop "$svc"; cd "$state"; runuser -u psimgr -- "$app/manager" reset; systemctl start "$svc";;
+backup)
+ dest="$PWD/psiphon-manager-$(date +%Y%m%d-%H%M%S).tar.gz"
+ stop_all
+ trap 'systemctl start "$svc"' EXIT
+ tar -C /var/lib -czf "$dest" psiphon-manager
+ echo "$dest";;
+restore)
+ file=$(realpath "${2:?provide a trusted backup}")
+ read -rp "Replace state from trusted backup? Type RESTORE: " ans
+ [[ $ans == RESTORE ]]
+ tmp=$(mktemp -d /var/lib/pm-restore.XXXXXXXX)
+ chown psimgr "$tmp"
+ runuser -u psimgr -- tar --no-same-owner -C "$tmp" -xzf - < "$file"
+ [[ -f $tmp/psiphon-manager/manager.db ]]
+ [[ -z $(find "$tmp" -type l -print -quit) ]]
+ stop_all
+ mv "$state" "$tmp/previous"
+ mv "$tmp/psiphon-manager" "$state"
+ chmod 700 "$state"; chown root "$tmp"; echo "Previous state: $tmp/previous"
+ systemctl start "$svc";;
+update)
+ "$0" backup
+ bash "$app/install.sh" --update;;
+uninstall) exec bash "$app/uninstall.sh";;
+*) echo "start stop restart status logs update uninstall reset-password list-regions backup restore FILE";exit 2;;
+esac

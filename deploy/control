@@ -1,0 +1,5 @@
+#!/bin/bash
+set -eu
+export LC_ALL=C
+[[ $# == 2 && $1 =~ ^(start|stop|restart)$ && $2 =~ ^[A-Z]{2}$ ]] || exit 64
+exec /usr/bin/systemctl "$1" "psiphon-region@$2.service"

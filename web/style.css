@@ -1,0 +1,188 @@
+@import "tailwindcss" source(none);
+@source "./app.tsx";
+:root {
+  color-scheme: dark;
+  --bg: #0b1019;
+  --panel: #121b29;
+  --line: #253245;
+  --text: #eef3fc;
+  --mute: #98a8bf;
+  --accent: #4adde0;
+  --soft: #18373f;
+}
+.light {
+  color-scheme: light;
+  --bg: #f4f7fb;
+  --panel: white;
+  --line: #dce4ef;
+  --text: #19273b;
+  --mute: #52657e;
+  --accent: #007777;
+  --soft: #daf5f2;
+}
+body {
+  background: var(--bg);
+  color: var(--text);
+  font:
+    14px/1.5 Inter,
+    system-ui,
+    sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+header,
+tr {
+  border-bottom: 1px solid var(--line);
+}
+.logo,
+.primary {
+  background: #54e1c4;
+  color: #082620;
+  font-weight: 650;
+  padding: 10px 16px;
+}
+.logo {
+  padding: 9px;
+  border-radius: 12px;
+}
+h1 {
+  font-size: clamp(24px, 3vw, 34px);
+  font-weight: 680;
+  letter-spacing: -0.04em;
+}
+h2 {
+  font-size: 16px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 600;
+  margin-bottom: 16px;
+}
+h2 svg,
+small,
+em {
+  color: var(--accent);
+  font-style: normal;
+}
+small,
+th {
+  letter-spacing: 0.1em;
+  font-size: 11px;
+  text-transform: uppercase;
+  font-weight: 650;
+}
+b {
+  font-size: 40px;
+  margin-right: 8px;
+}
+p,
+span:not(.logo),
+th,
+nav {
+  color: var(--mute);
+}
+p {
+  margin-bottom: 20px;
+}
+.card {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 22px;
+  min-width: 0;
+}
+.bar {
+  margin: 12px 0 16px;
+  height: 7px;
+  background: var(--line);
+  border-radius: 5px;
+  overflow: hidden;
+}
+i {
+  display: block;
+  background: linear-gradient(90deg, #35bbba, #66e4bc);
+  height: 100%;
+  border-radius: 6px;
+}
+button,
+input,
+select {
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  padding: 9px 13px;
+  background: var(--bg);
+  max-width: 100%;
+  font-size: 13px;
+}
+button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  font-weight: 550;
+  cursor: pointer;
+}
+button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+button svg,
+h2 svg,
+em svg,
+span:not(.logo) svg {
+  width: 16px;
+  height: 16px;
+  display: inline;
+}
+nav button {
+  border-color: transparent;
+}
+button:enabled:hover,
+.current {
+  background: var(--soft);
+  color: var(--accent);
+}
+input[type="checkbox"] {
+  accent-color: #42d7bb;
+}
+table {
+  width: 100%;
+  white-space: nowrap;
+  text-align: left;
+  font-size: 13px;
+}
+td,
+th {
+  padding: 13px 10px;
+}
+td button {
+  padding: 7px;
+}
+pre {
+  margin-top: 20px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  line-height: 1.9;
+  color: var(--accent);
+}
+.toast {
+  position: fixed;
+  top: 15px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--panel);
+  border-color: var(--accent);
+  box-shadow: 0 10px 40px #0003;
+  z-index: 2;
+}
+@media (max-width: 680px) {
+  .card {
+    padding: 15px;
+  }
+  nav button {
+    padding: 7px;
+    font-size: 12px;
+  }
+  nav svg {
+    display: none;
+  }
+}

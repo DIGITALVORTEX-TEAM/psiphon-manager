@@ -1,0 +1,18 @@
+[Unit]
+Description=Psiphon Manager
+After=network-online.target
+Wants=network-online.target
+[Service]
+User=psimgr
+Group=psimgr
+WorkingDirectory=/var/lib/psiphon-manager
+EnvironmentFile=/etc/psiphon-manager/env
+ExecStart=/opt/psiphon-manager/manager serve
+Restart=on-failure
+RestartSec=5
+UMask=0077
+PrivateTmp=true
+ProtectHome=true
+ProtectSystem=full
+[Install]
+WantedBy=multi-user.target
