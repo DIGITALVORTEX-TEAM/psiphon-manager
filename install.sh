@@ -46,6 +46,11 @@ show_address(){
    echo "Direct HTTPS: psiphon-manager public-ip | Unencrypted HTTP: psiphon-manager public-http"
  fi
 }
+restart_panel(){
+ # An explicit transport change may follow several maintenance restarts.
+ systemctl reset-failed psiphon-manager || return 1
+ systemctl restart psiphon-manager
+}
 enable_ip(){
  local server port=${LISTEN##*:} answer work cert key
  if [[ -n ${TLS_CERT:-} && $TLS_CERT != "$cfg"/ip-*.crt ]]; then
@@ -68,7 +73,7 @@ enable_ip(){
  sed -E '/^(LISTEN|DOMAIN|TLS_CERT|TLS_KEY|ALLOW_PUBLIC_HTTP)=/d' "$cfg/env" > "$work/env"
  printf 'LISTEN=0.0.0.0:%s\nDOMAIN=%s\nTLS_CERT=%s\nTLS_KEY=%s\n' "$port" "$server" "$cert" "$key" >> "$work/env"
  mv "$work/env" "$cfg/env"
- if systemctl restart psiphon-manager && curl -q --noproxy '*' -fsS --retry 5 --retry-connrefused --retry-delay 1 --max-time 5 \
+ if restart_panel && curl -q --noproxy '*' -fs --retry 5 --retry-connrefused --retry-delay 1 --max-time 5 \
      --cacert "$cert" --connect-to "$server:$port:127.0.0.1:$port" "https://$server:$port/" -o /dev/null; then
    if [[ ${TLS_CERT:-} == "$cfg"/ip-*.crt ]]; then rm -f -- "$TLS_CERT" "${TLS_CERT%.crt}.key"; fi
    rm -rf -- "$work"
@@ -77,7 +82,7 @@ enable_ip(){
  else
    mv "$work/previous" "$cfg/env"
    rm -rf -- "$work" "$cert" "$key"
-   systemctl restart psiphon-manager
+   restart_panel
    echo "HTTPS check failed. Previous settings restored."; return 1
  fi
 }
@@ -93,14 +98,14 @@ enable_http(){
  sed -E '/^(LISTEN|DOMAIN|TLS_CERT|TLS_KEY|ALLOW_PUBLIC_HTTP)=/d' "$cfg/env" > "$work/env"
  printf 'LISTEN=0.0.0.0:%s\nALLOW_PUBLIC_HTTP=1\n' "$port" >> "$work/env"
  mv "$work/env" "$cfg/env"
- if systemctl restart psiphon-manager && curl -q --noproxy '*' -fsS --retry 5 --retry-connrefused --retry-delay 1 --max-time 5 \
+ if restart_panel && curl -q --noproxy '*' -fs --retry 5 --retry-connrefused --retry-delay 1 --max-time 5 \
     "http://127.0.0.1:$port/" -o /dev/null; then
    rm -rf -- "$work"
    echo "Panel: http://$server:$port (unencrypted)"
  else
    mv "$work/previous" "$cfg/env"
    rmdir "$work"
-   systemctl restart psiphon-manager
+   restart_panel
    echo "HTTP check failed. Previous settings restored."; return 1
  fi
 }
