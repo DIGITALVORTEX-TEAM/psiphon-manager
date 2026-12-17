@@ -14,6 +14,18 @@ The installer verifies the release tarball against SHA256SUMS and separately dow
 
 Save the generated administrator password. For the default bind run `ssh -L 8443:127.0.0.1:8443 user@server` and open http://127.0.0.1:8443. For public access use a DNS name pointing to the server, allow inbound TCP 80 for standalone Certbot issuance and renewals, and restrict the panel port to trusted clients. Supply the domain at installation.
 
+### Direct HTTPS by IPv4
+
+Enter `auto` at the bind prompt or run `psiphon-manager public-ip` as root after installation. Restrict the panel port to your management IP before typing YES. The command keeps your port, replaces loopback access with HTTPS on all IPv4 interfaces, and prints the URL and SHA-256 certificate fingerprint. Compare the browser certificate to the fingerprint over trusted SSH before entering credentials. Run `psiphon-manager address` to see it again. Repeat public-ip before the one-year self-signed certificate expires or after your IP changes. Existing domain certificates are preserved.
+
+The installer checks the default source IPv4, then queries api.ipify.org or ipv4.icanhazip.com over HTTPS if needed. Behind NAT the outbound address can differ from the inbound IP. Configure forwarding separately. No firewall rules are changed. For trusted browser certificates use the domain option.
+
+On v1.0.0 use the following command directly to configure IP access without replacing the panel or database.
+
+```bash
+bash <(curl -fsSL https://raw.githubusercontent.com/DIGITALVORTEX-TEAM/psiphon-manager/main/install.sh) --public-ip
+```
+
 ## Operate
 
 1. Import an authorized Psiphon configuration in Settings. Core validates it during discovery. Both RemoteServerListUrl and RemoteServerListURLs pass to Core. An empty notice triggers continued waiting. Every 35 seconds the client can reopen its persistent store until the discovery deadline.

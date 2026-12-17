@@ -13,6 +13,15 @@ if sudo -u psimgr sudo -n /opt/psiphon-manager/control stop invalid; then exit 1
 (cd "$tmp" && sudo psiphon-manager backup)
 echo RESTORE | sudo psiphon-manager restore "$tmp"/psiphon-manager-20*.tar.gz
 sudo psiphon-manager restart
+sudo psiphon-manager address | grep 'local only'
+# A deterministic route response keeps the test independent of external IP services.
+mkdir "$tmp/route"
+printf '%s\n' '#!/bin/sh' 'echo "1.1.1.1 dev eth0 src 203.0.113.9"' > "$tmp/route/ip"
+chmod 755 "$tmp/route/ip"
+echo YES | sudo env PATH="$tmp/route:$PATH" psiphon-manager public-ip > "$tmp/address"
+grep 'https://203.0.113.9:8443' "$tmp/address"
+sudo psiphon-manager address | grep -i fingerprint
+sudo bash -c '. /etc/psiphon-manager/env; curl -fsS --noproxy "*" --cacert "$TLS_CERT" --connect-to "$DOMAIN:8443:127.0.0.1:8443" "https://$DOMAIN:8443/" -o /dev/null'
 echo UNINSTALL | sudo psiphon-manager uninstall
 rm -f "$tmp/setup.log"
 
