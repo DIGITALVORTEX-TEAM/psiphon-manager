@@ -10,6 +10,7 @@ stop_all(){
  systemctl stop 'psiphon-region@*.service'
 }
 case ${1:-} in
+public-http) exec bash "$app/install.sh" --switch-http;;
 public-ip|address) exec bash "$app/install.sh" "--$1";;
 start|restart|status) systemctl "$1" "$svc";;
 stop) stop_all;;
@@ -40,5 +41,5 @@ update)
  "$0" backup
  bash "$app/install.sh" --update;;
 uninstall) exec bash "$app/uninstall.sh";;
-*) echo "address public-ip start stop restart status logs update uninstall reset-password list-regions backup restore FILE";exit 2;;
+*) echo "address public-ip public-http start stop restart status logs update uninstall reset-password list-regions backup restore FILE";exit 2;;
 esac

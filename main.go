@@ -70,7 +70,10 @@ func main() {
 		must(e)
 		tls := os.Getenv("TLS_CERT") != ""
 		if !tls && !net.ParseIP(host).IsLoopback() {
-			log.Fatal("non-loopback requires TLS")
+			if os.Getenv("ALLOW_PUBLIC_HTTP") != "1" {
+				log.Fatal("public HTTP disabled; configure HTTPS or explicitly opt in")
+			}
+			log.Print("WARNING: public HTTP enabled, traffic is unencrypted")
 		}
 		go monitor()
 		s := http.Server{Addr: addr, Handler: handler(), ReadHeaderTimeout: 5 * time.Second, ReadTimeout: 20 * time.Second, IdleTimeout: 60 * time.Second, WriteTimeout: 12 * time.Minute, MaxHeaderBytes: 16384}

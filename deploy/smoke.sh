@@ -22,6 +22,14 @@ echo YES | sudo env PATH="$tmp/route:$PATH" psiphon-manager public-ip > "$tmp/ad
 grep 'https://203.0.113.9:8443' "$tmp/address"
 sudo psiphon-manager address | grep -i fingerprint
 sudo bash -c '. /etc/psiphon-manager/env; curl -fsS --noproxy "*" --cacert "$TLS_CERT" --connect-to "$DOMAIN:8443:127.0.0.1:8443" "https://$DOMAIN:8443/" -o /dev/null'
+echo NO | sudo env PATH="$tmp/route:$PATH" psiphon-manager public-http
+sudo psiphon-manager address | grep 'https://'
+echo HTTP | sudo env PATH="$tmp/route:$PATH" psiphon-manager public-http
+sudo env PATH="$tmp/route:$PATH" psiphon-manager address | grep 'http://203.0.113.9:8443'
+sudo grep -qx 'LISTEN=0.0.0.0:8443' /etc/psiphon-manager/env
+curl -fsS http://127.0.0.1:8443/ | grep -q 'Psiphon Manager'
+echo YES | sudo env PATH="$tmp/route:$PATH" psiphon-manager public-ip
+if sudo grep -q ALLOW_PUBLIC_HTTP /etc/psiphon-manager/env; then exit 1; fi
 echo UNINSTALL | sudo psiphon-manager uninstall
 rm -f "$tmp/setup.log"
 

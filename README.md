@@ -26,6 +26,10 @@ On v1.0.0 use the following command directly to configure IP access without repl
 bash <(curl -fsSL https://raw.githubusercontent.com/DIGITALVORTEX-TEAM/psiphon-manager/main/install.sh) --public-ip
 ```
 
+### Optional HTTP
+
+For a trusted network only, run `psiphon-manager public-http` and type `HTTP`. Older installations can run the install command with `--public-http` appended to upgrade first. This binds all IPv4 interfaces on the existing panel port. Passwords, session cookies and configuration travel unencrypted. Restrict access before enabling this mode. Return to HTTPS with `psiphon-manager public-ip`. SOCKS listeners remain local.
+
 ## Operate
 
 1. Import an authorized Psiphon configuration in Settings. Core validates it during discovery. Both RemoteServerListUrl and RemoteServerListURLs pass to Core. An empty notice triggers continued waiting. Every 35 seconds the client can reopen its persistent store until the discovery deadline.

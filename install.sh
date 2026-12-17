@@ -36,10 +36,14 @@ show_address(){
    fi
  else
    server=$(detect_ip) || server=YOUR_SERVER_IP
+   if [[ ${ALLOW_PUBLIC_HTTP:-0} == 1 && $LISTEN == 0.0.0.0:* ]]; then
+     echo "Panel: http://$server:$port (unencrypted)"
+     return
+   fi
    echo "Server IPv4: $server"
    echo "Panel (local only): http://$LISTEN"
    echo "SSH from your computer: ssh -N -L $port:$LISTEN root@$server"
-   echo "For direct IP access run: psiphon-manager public-ip"
+   echo "Direct HTTPS: psiphon-manager public-ip | Unencrypted HTTP: psiphon-manager public-http"
  fi
 }
 enable_ip(){
@@ -61,7 +65,7 @@ enable_ip(){
  install -m640 -g psimgr "$work/key" "$key"
  install -m640 -g psimgr "$work/cert" "$cert"
  cp -p "$cfg/env" "$work/previous"
- sed -E '/^(LISTEN|DOMAIN|TLS_CERT|TLS_KEY)=/d' "$cfg/env" > "$work/env"
+ sed -E '/^(LISTEN|DOMAIN|TLS_CERT|TLS_KEY|ALLOW_PUBLIC_HTTP)=/d' "$cfg/env" > "$work/env"
  printf 'LISTEN=0.0.0.0:%s\nDOMAIN=%s\nTLS_CERT=%s\nTLS_KEY=%s\n' "$port" "$server" "$cert" "$key" >> "$work/env"
  mv "$work/env" "$cfg/env"
  if systemctl restart psiphon-manager && curl -q --noproxy '*' -fsS --retry 5 --retry-connrefused --retry-delay 1 --max-time 5 \
@@ -77,9 +81,36 @@ enable_ip(){
    echo "HTTPS check failed. Previous settings restored."; return 1
  fi
 }
-if [[ ${1:-} == --public-ip || ${1:-} == --address ]]; then
+enable_http(){
+ local server port=${LISTEN##*:} answer work
+ server=$(detect_ip) || { echo "No public IPv4 detected. Existing settings preserved."; return 1; }
+ echo "WARNING: http://$server:$port exposes passwords, cookies and configuration in plain text."
+ echo "Bind all IPv4 interfaces. Restrict TCP $port to trusted clients first."
+ read -rp "Type HTTP to confirm unencrypted access: " answer
+ [[ $answer == HTTP ]] || { echo "No changes made."; return 0; }
+ work=$(mktemp -d "$cfg/.http-XXXXXXXX")
+ cp -p "$cfg/env" "$work/previous"
+ sed -E '/^(LISTEN|DOMAIN|TLS_CERT|TLS_KEY|ALLOW_PUBLIC_HTTP)=/d' "$cfg/env" > "$work/env"
+ printf 'LISTEN=0.0.0.0:%s\nALLOW_PUBLIC_HTTP=1\n' "$port" >> "$work/env"
+ mv "$work/env" "$cfg/env"
+ if systemctl restart psiphon-manager && curl -q --noproxy '*' -fsS --retry 5 --retry-connrefused --retry-delay 1 --max-time 5 \
+    "http://127.0.0.1:$port/" -o /dev/null; then
+   rm -rf -- "$work"
+   echo "Panel: http://$server:$port (unencrypted)"
+ else
+   mv "$work/previous" "$cfg/env"
+   rmdir "$work"
+   systemctl restart psiphon-manager
+   echo "HTTP check failed. Previous settings restored."; return 1
+ fi
+}
+if [[ ${1:-} == --public-ip || ${1:-} == --address || ${1:-} == --switch-http ]]; then
  . "$cfg/env"
- if [[ $1 == --address ]]; then show_address; else enable_ip; fi
+ case $1 in
+ --address) show_address;;
+ --switch-http) enable_http;;
+ --public-ip) enable_ip;;
+ esac
  exit
 fi
 export DEBIAN_FRONTEND=noninteractive
@@ -108,9 +139,13 @@ if [[ ! -f $cfg/env ]];then
  bind=127.0.0.1;port=8443;domain=
  if [[ ${PM_DEFAULTS:-0} != 1 ]];then
  echo "Detected server IPv4: $(detect_ip || echo unavailable)"
- read -rp "Bind IPv4 [127.0.0.1] (enter auto for public IP HTTPS): " ip </dev/tty; bind=${ip:-127.0.0.1}
+ if [[ ${1:-} == --public-http ]]; then bind=http; else
+ read -rp "Bind IPv4 [127.0.0.1] (auto for HTTPS, http for unencrypted): " ip </dev/tty; bind=${ip:-127.0.0.1}
+ fi
  read -rp "Panel port [8443]: " p </dev/tty;port=${p:-8443}
- if [[ $bind == auto ]]; then
+ if [[ $bind == http ]]; then
+   bind=127.0.0.1; use_http=1
+ elif [[ $bind == auto ]]; then
    bind=127.0.0.1; use_ip=1
  else
    read -rp "Let's Encrypt domain (required for public bind): " domain </dev/tty
@@ -152,4 +187,6 @@ systemctl restart psiphon-manager
 . "$cfg/env"
 sleep 2
 systemctl is-active --quiet psiphon-manager
-if [[ ${use_ip:-0} == 1 ]]; then enable_ip </dev/tty; else show_address; fi
+if [[ ${1:-} == --public-http || ${use_http:-0} == 1 ]]; then enable_http </dev/tty
+elif [[ ${use_ip:-0} == 1 ]]; then enable_ip </dev/tty
+else show_address; fi
