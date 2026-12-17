@@ -13,6 +13,9 @@ import (
 
 func TestNoticesAndIsolation(t *testing.T) {
 	t.Chdir(t.TempDir())
+	if _, err := config(Config{"SkipVerify": true}, "NL", 20888); err == nil {
+		t.Fatal("unsafe TLS accepted")
+	}
 	var n Notice
 	json.Unmarshal([]byte(`{"noticeType":"AvailableEgressRegions","data":{"regions":[]}}`), &n)
 	if len(discovered(n)) != 0 {
@@ -119,12 +122,15 @@ func TestAPI(t *testing.T) {
 	}
 	defer l.Close()
 	go func() {
-		c, e := l.Accept()
-		if e == nil {
-			defer c.Close()
-			var b [3]byte
-			c.Read(b[:])
-			c.Write([]byte{5, 255})
+		for i := 0; i < 2; i++ {
+			c, e := l.Accept()
+			if e == nil {
+
+				var b [3]byte
+				c.Read(b[:])
+				c.Write([]byte{5, 255})
+				c.Close()
+			}
 		}
 	}()
 	r := regions()[0]

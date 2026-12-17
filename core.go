@@ -5,6 +5,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"io"
 	"net"
 	"net/http"
 	"net/url"
@@ -40,6 +41,9 @@ func config(c Config, code string, port int) (string, error) {
 	encoded, err := json.Marshal(c)
 	if err != nil {
 		return "", err
+	}
+	if regexp.MustCompile(`(?i)"(skipverify|insecureskipverify|skipcertificateverification)"\s*:\s*true`).Match(encoded) {
+		return "", errors.New("insecure TLS settings")
 	}
 	dir, e := filepath.Abs("state/" + code + "/" + digest(string(encoded))[:20])
 	if e != nil {
@@ -217,6 +221,7 @@ func worker(code string) {
 		}
 		return false
 	})
+	db.Exec("UPDATE regions SET checked=0,started=0 WHERE code=?", code)
 	event(code, "Core exited")
 	must(e)
 }
@@ -267,7 +272,28 @@ func probe(r Region) error {
 	if e == nil {
 		defer res.Body.Close()
 		if res.StatusCode == 200 {
-			json.NewDecoder(res.Body).Decode(&result)
+			if json.NewDecoder(io.LimitReader(res.Body, 4096)).Decode(&result) != nil {
+				result.IP = ""
+			}
+		}
+	}
+	if net.ParseIP(result.IP) == nil || !valid.MatchString(result.Country) {
+		result.IP = ""
+		result.Country = ""
+		if fb, err := cl.Get("https://www.cloudflare.com/cdn-cgi/trace"); err == nil {
+			defer fb.Body.Close()
+			if fb.StatusCode == 200 {
+				scanner := bufio.NewScanner(io.LimitReader(fb.Body, 4096))
+				for scanner.Scan() {
+					k, v, _ := strings.Cut(scanner.Text(), "=")
+					switch k {
+					case "ip":
+						result.IP = v
+					case "loc":
+						result.Country = v
+					}
+				}
+			}
 		}
 	}
 	if net.ParseIP(result.IP) == nil || !valid.MatchString(result.Country) {

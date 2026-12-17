@@ -11,3 +11,8 @@ state/
 manager
 playwright-report/
 test-results/
+base.json
+base.json.tmp
+psiphon*.json
+core
+*.log

@@ -16,7 +16,7 @@ logs) journalctl -fu "$svc";;
 list-regions) cd "$state"; runuser -u psimgr -- "$app/manager" list;;
 reset-password) systemctl stop "$svc"; cd "$state"; runuser -u psimgr -- "$app/manager" reset; systemctl start "$svc";;
 backup)
- dest="$PWD/psiphon-manager-$(date +%Y%m%d-%H%M%S).tar.gz"
+ dest=$(mktemp "$PWD/psiphon-manager-$(date +%Y%m%d-%H%M%S)-XXXXXXXX.tar.gz")
  stop_all
  trap 'systemctl start "$svc"' EXIT
  tar -C /var/lib -czf "$dest" psiphon-manager
